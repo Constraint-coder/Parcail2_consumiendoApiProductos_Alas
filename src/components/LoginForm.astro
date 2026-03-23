@@ -1,0 +1,78 @@
+---
+
+---
+
+<div class="login-container">
+  <h2>Iniciar Sesión</h2>
+
+  <form id="loginForm">
+    <input type="email" id="email" placeholder="Correo" required />
+    <input type="password" id="password" placeholder="Contraseña" required />
+
+    <button type="submit">Ingresar</button>
+
+    <p id="error" class="error"></p>
+  </form>
+</div>
+
+<script>
+  import { loginRequest } from "../lib/authServices.js";
+
+  const form = document.getElementById("loginForm");
+  const errorText = document.getElementById("error");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    try {
+    const response = await loginRequest(email, password);
+const token = response.data.token; // ✅ response ya es res, que tiene .data
+
+      
+
+      localStorage.setItem("token", token);
+
+      console.log("Login correcto", token);
+
+      window.location.href = "/productos";
+
+    } catch (error) {
+      errorText.textContent = "Credenciales incorrectas";
+      console.error(error);
+    }
+  });
+</script>
+
+<style>
+.login-container{
+  width:300px;
+  margin:100px auto;
+  padding:30px;
+  border:1px solid #ccc;
+  border-radius:8px;
+  text-align:center;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  margin:10px 0;
+}
+
+button{
+  width:100%;
+  padding:10px;
+  background:#4CAF50;
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+
+.error{
+  color:red;
+  margin-top:10px;
+}
+</style>

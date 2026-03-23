@@ -1,0 +1,218 @@
+---
+import MainLayouts from "../layouts/Layout.astro";
+import { getProductos } from "../lib/productos";
+const response = await getProductos();
+const productos = response.data;
+---
+
+<MainLayouts title="Productos">
+  <div class="page">
+    <header class="page-header">
+      <h1>Inventario</h1>
+      <span class="total-badge">{productos.length} productos</span>
+    </header>
+
+    <div class="grid">
+      {productos.map((p) => (
+        <div class="card">
+          <div class="card-header">
+            <span class={`estado-dot ${p.estado ? "activo" : "inactivo"}`}></span>
+            <span class="estado-label">{p.estado ? "Activo" : "Inactivo"}</span>
+          </div>
+
+          <h2 class="card-title">{p.nombre}</h2>
+
+          <div class="lotes-section">
+            <p class="section-label">LOTES</p>
+            <div class="lotes-grid">
+              {p.lotes.map((l) => (
+                <div class="lote-item">
+                  <span class="lote-numero">{l.numeroLote}</span>
+                  <div class="lote-info">
+                    <span class="lote-stat">
+                      <span class="stat-value">{l.cantidadDisponible}</span>
+                      <span class="stat-label">disponibles</span>
+                    </span>
+                    <span class="lote-stat">
+                      <span class="stat-value">${l.precioVenta.toFixed(2)}</span>
+                      <span class="stat-label">precio</span>
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</MainLayouts>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+  .page {
+    min-height: 100vh;
+    background: #0a0a0f;
+    padding: 48px 32px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.8rem;
+    font-weight: 800;
+    color: #f0ede6;
+    letter-spacing: -1px;
+    margin: 0;
+  }
+
+  .total-badge {
+    background: #1e1e2a;
+    color: #6b6b8a;
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid #2a2a3a;
+    letter-spacing: 0.5px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: #111118;
+    border: 1px solid #1e1e2e;
+    border-radius: 16px;
+    padding: 24px;
+    transition: border-color 0.2s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #3d3d6b, transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .card:hover {
+    border-color: #2e2e4e;
+    transform: translateY(-3px);
+  }
+
+  .card:hover::before {
+    opacity: 1;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .estado-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+
+  .estado-dot.activo {
+    background: #4ade80;
+    box-shadow: 0 0 6px #4ade8066;
+  }
+
+  .estado-dot.inactivo {
+    background: #f87171;
+    box-shadow: 0 0 6px #f8717166;
+  }
+
+  .estado-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #4a4a6a;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #e8e4f0;
+    margin: 0 0 20px 0;
+    line-height: 1.3;
+  }
+
+  .section-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #3a3a5a;
+    margin: 0 0 10px 0;
+  }
+
+  .lotes-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .lote-item {
+    background: #0d0d14;
+    border: 1px solid #1a1a2a;
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .lote-numero {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #5a5a8a;
+    letter-spacing: 1px;
+    font-family: 'Syne', monospace;
+  }
+
+  .lote-info {
+    display: flex;
+    gap: 20px;
+  }
+
+  .lote-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat-value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #c8c4e0;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .stat-label {
+    font-size: 0.65rem;
+    color: #3a3a5a;
+    letter-spacing: 0.5px;
+  }
+</style>
